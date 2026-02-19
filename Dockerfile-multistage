@@ -1,0 +1,23 @@
+# ===== Stage 1: build =====
+FROM gradle:alpine AS builder
+
+WORKDIR /build
+
+# Копируем весь проект
+COPY . .
+
+# Собираем jar (Spring Boot или обычный jar)
+RUN gradle build --no-daemon
+
+
+# ===== Stage 2: runtime =====
+FROM eclipse-temurin:17-jre-jammy
+
+WORKDIR /app
+
+# Копируем собранный jar
+COPY --from=builder /build/build/libs/*.jar app.jar
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
